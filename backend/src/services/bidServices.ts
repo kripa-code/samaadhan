@@ -1,4 +1,5 @@
-import type { IBid, IIssue } from '../types/index';
+import type { IBid } from '../models/bid';
+import type { IIssue } from '../models/issue';
 const Bid = require('../models/bid');
 const Issue = require('../models/issue');
 

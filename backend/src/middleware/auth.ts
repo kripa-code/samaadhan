@@ -4,6 +4,8 @@ const jwt = require('jsonwebtoken');
 interface JwtPayload {
   id: string;
   role: 'citizen' | 'contractor' | 'admin';
+  email: string;
+  userType: string;
 }
 
 const authenticateJwt = (req: Request, res: Response, next: NextFunction) => {
@@ -16,10 +18,6 @@ const authenticateJwt = (req: Request, res: Response, next: NextFunction) => {
     req.user = decoded as JwtPayload;
     next();
   });
-};
-
-module.exports = {
-  authenticateJwt,
 };
 
 module.exports = {
