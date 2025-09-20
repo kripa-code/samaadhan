@@ -3,17 +3,7 @@ import PostForm from './PostForm';
 import PostCard from './PostCard';
 import { getPosts, createPost } from '../../api';
 import { useAuth } from '../../contexts/AuthContext';
-
-interface Post {
-  _id: string;
-  title: string;
-  description: string;
-  location: string;
-  status: 'open' | 'in-progress' | 'resolved';
-  images?: string[];
-  createdAt: string;
-  reportedBy: string;
-}
+import { Post } from '../../types';
 
 const UserFeed: React.FC = () => {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -44,7 +34,23 @@ const UserFeed: React.FC = () => {
           status: 'open',
           images: ['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'],
           createdAt: new Date().toISOString(),
-          reportedBy: 'citizen1'
+          reportedBy: 'citizen1',
+          likes: ['user1', 'user2', 'user3'],
+          comments: [
+            {
+              _id: 'c1',
+              text: 'This is a serious issue! Thanks for reporting.',
+              author: 'LocalResident',
+              createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
+            },
+            {
+              _id: 'c2',
+              text: 'I drive by here daily. This needs immediate attention.',
+              author: 'Commuter123',
+              createdAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString()
+            }
+          ],
+          shares: 5
         },
         {
           _id: '2',
@@ -54,7 +60,17 @@ const UserFeed: React.FC = () => {
           status: 'in-progress',
           images: ['https://images.unsplash.com/photo-1573152958734-1922c188fba3?w=400'],
           createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-          reportedBy: 'citizen2'
+          reportedBy: 'citizen2',
+          likes: ['user1', 'user4'],
+          comments: [
+            {
+              _id: 'c3',
+              text: 'Great that this is being worked on!',
+              author: 'NeighborWatch',
+              createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()
+            }
+          ],
+          shares: 2
         }
       ]);
     } finally {
@@ -85,6 +101,56 @@ const UserFeed: React.FC = () => {
     }
   };
 
+  const handleLike = (postId: string) => {
+    if (!user) return;
+    
+    setPosts(posts.map(post => {
+      if (post._id === postId) {
+        const isLiked = post.likes.includes(user.id || '');
+        return {
+          ...post,
+          likes: isLiked 
+            ? post.likes.filter(id => id !== user.id)
+            : [...post.likes, user.id || '']
+        };
+      }
+      return post;
+    }));
+  };
+
+  const handleComment = (postId: string, commentText: string) => {
+    if (!user) return;
+
+    const newComment = {
+      _id: `c${Date.now()}`,
+      text: commentText,
+      author: user.fullName || user.email || 'Anonymous',
+      createdAt: new Date().toISOString()
+    };
+
+    setPosts(posts.map(post => {
+      if (post._id === postId) {
+        return {
+          ...post,
+          comments: [...post.comments, newComment]
+        };
+      }
+      return post;
+    }));
+  };
+
+  const handleShare = (postId: string) => {
+    setPosts(posts.map(post => {
+      if (post._id === postId) {
+        return {
+          ...post,
+          shares: post.shares + 1
+        };
+      }
+      return post;
+    }));
+  };
+
   return (
     <div className="user-feed">
       <div className="container">
@@ -100,7 +166,17 @@ const UserFeed: React.FC = () => {
             <div className="spinner"></div>
           </div>
         ) : posts.length > 0 ? (
-          posts.map(post => <PostCard key={post._id} post={post} />)
+          <div className="feed-content">
+            {posts.map(post => (
+              <PostCard 
+                key={post._id} 
+                post={post}
+                onLike={handleLike}
+                onComment={handleComment}
+                onShare={handleShare}
+              />
+            ))}
+          </div>
         ) : (
           <div className="empty-state">
             <div className="empty-state-icon">📭</div>

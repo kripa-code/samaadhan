@@ -1,4 +1,32 @@
 /* Global Styles */
+:root {
+  /* Light Theme */
+  --bg-primary: linear-gradient(135deg, #0ea5e9 0%, #22c55e 100%);
+  --bg-secondary: rgba(255, 255, 255, 0.95);
+  --text-primary: #333;
+  --text-secondary: #666;
+  --nav-bg: rgba(255, 255, 255, 0.95);
+  --nav-text: #333;
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --border-color: rgba(0, 0, 0, 0.1);
+  --shadow: rgba(0, 0, 0, 0.1);
+  --button-hover: rgba(14, 165, 233, 0.1);
+}
+
+[data-theme="dark"] {
+  /* Dark Theme */
+  --bg-primary: linear-gradient(135deg, #1e293b 0%, #065f46 100%);
+  --bg-secondary: rgba(30, 41, 59, 0.95);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --nav-bg: rgba(30, 41, 59, 0.95);
+  --nav-text: #f8fafc;
+  --card-bg: rgba(51, 65, 85, 0.9);
+  --border-color: rgba(148, 163, 184, 0.2);
+  --shadow: rgba(0, 0, 0, 0.3);
+  --button-hover: rgba(34, 197, 94, 0.1);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -7,10 +35,11 @@
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--bg-primary);
   min-height: 100vh;
-  color: #333;
+  color: var(--text-primary);
   line-height: 1.6;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 #root {
@@ -26,13 +55,14 @@ body {
 
 /* Header Navigation */
 .nav-header {
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--nav-bg);
   backdrop-filter: blur(10px);
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 20px var(--shadow);
   position: sticky;
   top: 0;
   z-index: 100;
   padding: 1rem 0;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .nav-content {
@@ -44,10 +74,16 @@ body {
 .logo {
   font-size: 1.8rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #0ea5e9, #22c55e);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  text-decoration: none;
+  transition: opacity 0.3s ease;
+}
+
+.logo:hover {
+  opacity: 0.8;
 }
 
 .nav-links {
@@ -58,14 +94,14 @@ body {
 
 .nav-links a {
   text-decoration: none;
-  color: #333;
+  color: var(--nav-text);
   font-weight: 500;
   transition: color 0.3s ease;
   position: relative;
 }
 
 .nav-links a:hover {
-  color: #667eea;
+  color: #0ea5e9;
 }
 
 .nav-links a::after {
@@ -75,12 +111,52 @@ body {
   left: 0;
   width: 0;
   height: 2px;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #0ea5e9, #22c55e);
   transition: width 0.3s ease;
 }
 
 .nav-links a:hover::after {
   width: 100%;
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+  background: none;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  background: var(--button-hover);
+}
+
+.theme-toggle-btn:hover {
+  transform: scale(1.1) rotate(15deg);
+  border-color: #0ea5e9;
+  background: var(--button-hover);
+  box-shadow: 0 5px 15px var(--shadow);
+}
+
+.logout-btn {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
 }
 
 /* Buttons */

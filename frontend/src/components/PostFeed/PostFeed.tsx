@@ -75,17 +75,7 @@ const PostFeed: React.FC = () => {
               value={newPost.title}
               onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
               required
-            />
-          </div>
-          
-          <div className="form-group">
-            <label htmlFor="description">Description:</label>
-            <textarea
-              id="description"
-              value={newPost.description}
-              onChange={(e) => setNewPost({ ...newPost, description: e.target.value })}
-              required
-              rows={4}
+              placeholder="Enter post title..."
             />
           </div>
           
@@ -100,6 +90,19 @@ const PostFeed: React.FC = () => {
                 location: { ...newPost.location, address: e.target.value }
               })}
               required
+              placeholder="Enter location address..."
+            />
+          </div>
+          
+          <div className="form-group description">
+            <label htmlFor="description">Description:</label>
+            <textarea
+              id="description"
+              value={newPost.description}
+              onChange={(e) => setNewPost({ ...newPost, description: e.target.value })}
+              required
+              rows={4}
+              placeholder="Describe your post in detail..."
             />
           </div>
           
@@ -116,6 +119,7 @@ const PostFeed: React.FC = () => {
                   location: { ...newPost.location, lat: parseFloat(e.target.value) || 0 }
                 })}
                 required
+                placeholder="0.000000"
               />
             </div>
             
@@ -131,13 +135,32 @@ const PostFeed: React.FC = () => {
                   location: { ...newPost.location, lng: parseFloat(e.target.value) || 0 }
                 })}
                 required
+                placeholder="0.000000"
               />
+            </div>
+            
+            <div className="form-group">
+              <label htmlFor="category">Category:</label>
+              <select
+                id="category"
+                className="form-select"
+                defaultValue=""
+              >
+                <option value="">Select category...</option>
+                <option value="infrastructure">Infrastructure</option>
+                <option value="environment">Environment</option>
+                <option value="safety">Safety</option>
+                <option value="community">Community</option>
+                <option value="other">Other</option>
+              </select>
             </div>
           </div>
           
-          <button type="submit" disabled={loading} className="submit-btn">
-            {loading ? 'Creating...' : 'Create Post'}
-          </button>
+          <div className="submit-section">
+            <button type="submit" className="submit-btn" disabled={loading}>
+              {loading ? '🔄 Creating Post...' : '✨ Create Post'}
+            </button>
+          </div>
         </form>
       </div>
 

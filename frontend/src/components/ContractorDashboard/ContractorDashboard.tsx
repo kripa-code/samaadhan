@@ -1,18 +1,9 @@
 import { useEffect, useState } from 'react';
 import { getOpenIssues, submitBid } from '../../api';
 import { useAuth } from '../../contexts/AuthContext';
-
-interface Issue {
-  _id: string;
-  title: string;
-  description: string;
-  location: string;
-  status: 'open' | 'bidding' | 'assigned' | 'resolved';
-  priority: 'low' | 'medium' | 'high';
-  budget?: string;
-  createdAt: string;
-  reportedBy: string;
-}
+import { Issue } from '../../types';
+import IssueCard from './IssueCard';
+import BidModal from './BidModal';
 
 interface BidFormData {
   amount: number;
@@ -24,12 +15,7 @@ const ContractorDashboard: React.FC = () => {
   const [issues, setIssues] = useState<Issue[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [showBidForm, setShowBidForm] = useState<string | null>(null);
-  const [bidForm, setBidForm] = useState<BidFormData>({
-    amount: 0,
-    description: '',
-    estimatedTime: ''
-  });
+  const [showBidModal, setShowBidModal] = useState<string | null>(null);
   const { user } = useAuth();
 
   useEffect(() => {
@@ -56,18 +42,44 @@ const ContractorDashboard: React.FC = () => {
           priority: 'high',
           budget: '$5,000 - $8,000',
           createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-          reportedBy: 'citizen1'
+          reportedBy: 'citizen1',
+          likes: ['contractor1', 'contractor2'],
+          comments: [
+            {
+              _id: 'ic1',
+              text: 'This looks like a significant infrastructure issue. Quick action needed.',
+              author: 'InfraExpert',
+              createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()
+            }
+          ],
+          shares: 3
         },
         {
           _id: '2',
           title: 'Park Cleaning & Maintenance',
           description: 'Central Park needs cleaning, trash removal, and basic maintenance work.',
           location: 'Central Park',
-          status: 'open',
+          status: 'bidding',
           priority: 'medium',
           budget: '$2,000 - $3,500',
           createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-          reportedBy: 'citizen2'
+          reportedBy: 'citizen2',
+          likes: ['contractor1'],
+          comments: [
+            {
+              _id: 'ic2',
+              text: 'I can handle this maintenance work efficiently.',
+              author: 'ParkMaintCo',
+              createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()
+            },
+            {
+              _id: 'ic3',
+              text: 'Happy to see this being addressed!',
+              author: 'LocalResident',
+              createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
+            }
+          ],
+          shares: 1
         }
       ]);
     } finally {
@@ -75,7 +87,7 @@ const ContractorDashboard: React.FC = () => {
     }
   };
 
-  const handleSubmitBid = async (issueId: string) => {
+  const handleSubmitBid = async (issueId: string, bidData: { amount: number; description: string; estimatedTime: string }) => {
     if (!user) {
       setError('Please log in to submit a bid');
       return;
@@ -84,13 +96,12 @@ const ContractorDashboard: React.FC = () => {
     try {
       await submitBid({
         issueId,
-        amount: bidForm.amount,
-        description: bidForm.description,
-        estimatedTime: bidForm.estimatedTime
+        amount: bidData.amount,
+        description: bidData.description,
+        estimatedTime: bidData.estimatedTime
       });
       
-      setShowBidForm(null);
-      setBidForm({ amount: 0, description: '', estimatedTime: '' });
+      setShowBidModal(null);
       setError('');
       // Refresh issues to show updated status
       fetchIssues();
@@ -99,145 +110,85 @@ const ContractorDashboard: React.FC = () => {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const handleLike = (issueId: string) => {
+    if (!user) return;
     
-    if (diffDays === 1) return '1 day ago';
-    if (diffDays < 7) return `${diffDays} days ago`;
-    if (diffDays < 30) return `${Math.ceil(diffDays / 7)} weeks ago`;
-    return `${Math.ceil(diffDays / 30)} months ago`;
+    setIssues(issues.map(issue => {
+      if (issue._id === issueId) {
+        const isLiked = issue.likes.includes(user.id || '');
+        return {
+          ...issue,
+          likes: isLiked 
+            ? issue.likes.filter((id: string) => id !== user.id)
+            : [...issue.likes, user.id || '']
+        };
+      }
+      return issue;
+    }));
   };
 
-  const getPriorityClass = (priority: string) => {
-    switch (priority) {
-      case 'high': return 'priority-high';
-      case 'medium': return 'priority-medium';
-      case 'low': return 'priority-low';
-      default: return 'priority-medium';
-    }
+  const handleComment = (issueId: string, commentText: string) => {
+    if (!user) return;
+
+    const newComment = {
+      _id: `ic${Date.now()}`,
+      text: commentText,
+      author: user.fullName || user.email || 'Anonymous',
+      createdAt: new Date().toISOString()
+    };
+
+    setIssues(issues.map(issue => {
+      if (issue._id === issueId) {
+        return {
+          ...issue,
+          comments: [...issue.comments, newComment]
+        };
+      }
+      return issue;
+    }));
   };
 
-  const getStatusClass = (status: string) => {
-    switch (status) {
-      case 'open': return 'status-open';
-      case 'bidding': return 'status-bidding';
-      case 'assigned': return 'status-assigned';
-      default: return 'status-open';
-    }
+  const handleShare = (issueId: string) => {
+    setIssues(issues.map(issue => {
+      if (issue._id === issueId) {
+        return {
+          ...issue,
+          shares: issue.shares + 1
+        };
+      }
+      return issue;
+    }));
+  };
+
+  const handleBid = (issueId: string) => {
+    setShowBidModal(issueId);
   };
 
   return (
     <div className="contractor-dashboard">
       <div className="container">
-        <div className="feed-header fade-in-up">
-          <h1 className="feed-title">Available Projects</h1>
-          <p className="feed-subtitle">Find and bid on civic improvement projects near you</p>
+        <div className="dashboard-header fade-in-up">
+          <h1 className="dashboard-title">Contractor Dashboard</h1>
+          <p className="dashboard-subtitle">Browse and bid on civic improvement projects</p>
         </div>
 
+        {error && <div className="error-message">{error}</div>}
+
         {loading ? (
-          <div className="loading">
-            <div className="spinner"></div>
+          <div className="loading-container">
+            <div className="loading">Loading projects...</div>
           </div>
         ) : issues.length > 0 ? (
           <div className="issues-grid">
             {issues.map(issue => (
-              <div key={issue._id} className="issue-card card fade-in-up">
-                <div className="issue-header">
-                  <h3 className="issue-title">{issue.title}</h3>
-                  <div className="issue-badges">
-                    <span className={`priority-badge ${getPriorityClass(issue.priority)}`}>
-                      {issue.priority.toUpperCase()}
-                    </span>
-                    <span className={`status-badge ${getStatusClass(issue.status)}`}>
-                      {issue.status.toUpperCase()}
-                    </span>
-                  </div>
-                </div>
-
-                <p className="issue-description">{issue.description}</p>
-                
-                <div className="issue-meta">
-                  <div className="meta-item">
-                    <span className="meta-icon">📍</span>
-                    <span>{issue.location}</span>
-                  </div>
-                  <div className="meta-item">
-                    <span className="meta-icon">💰</span>
-                    <span>{issue.budget || 'Budget TBD'}</span>
-                  </div>
-                  <div className="meta-item">
-                    <span className="meta-icon">📅</span>
-                    <span>Posted {formatDate(issue.createdAt)}</span>
-                  </div>
-                </div>
-
-                {error && <div className="error-message">{error}</div>}
-
-                {showBidForm === issue._id ? (
-                  <div className="bid-form">
-                    <h4>Submit Your Bid</h4>
-                    <div className="form-group">
-                      <input
-                        type="number"
-                        placeholder="Bid Amount ($)"
-                        value={bidForm.amount || ''}
-                        onChange={(e) => setBidForm({...bidForm, amount: Number(e.target.value)})}
-                      />
-                    </div>
-                    <div className="form-group">
-                      <textarea
-                        placeholder="Describe your approach..."
-                        value={bidForm.description}
-                        onChange={(e) => setBidForm({...bidForm, description: e.target.value})}
-                      />
-                    </div>
-                    <div className="form-group">
-                      <input
-                        type="text"
-                        placeholder="Estimated completion time"
-                        value={bidForm.estimatedTime}
-                        onChange={(e) => setBidForm({...bidForm, estimatedTime: e.target.value})}
-                      />
-                    </div>
-                    <div className="form-actions">
-                      <button 
-                        className="btn btn-primary"
-                        onClick={() => handleSubmitBid(issue._id)}
-                      >
-                        Submit Bid
-                      </button>
-                      <button 
-                        className="btn btn-secondary"
-                        onClick={() => setShowBidForm(null)}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="issue-actions">
-                    {issue.status === 'open' && (
-                      <button 
-                        className="btn btn-primary"
-                        onClick={() => setShowBidForm(issue._id)}
-                      >
-                        💼 Submit Bid
-                      </button>
-                    )}
-                    {issue.status === 'bidding' && (
-                      <button className="btn btn-secondary">
-                        👀 View Bids
-                      </button>
-                    )}
-                    <button className="btn btn-secondary">
-                      ℹ️ More Details
-                    </button>
-                  </div>
-                )}
-              </div>
+              <IssueCard
+                key={issue._id}
+                issue={issue}
+                onLike={handleLike}
+                onComment={handleComment}
+                onShare={handleShare}
+                onBid={handleBid}
+              />
             ))}
           </div>
         ) : (
@@ -246,6 +197,15 @@ const ContractorDashboard: React.FC = () => {
             <p className="empty-state-text">No projects available</p>
             <p className="empty-state-subtext">Check back later for new civic improvement projects</p>
           </div>
+        )}
+
+        {showBidModal && (
+          <BidModal
+            isOpen={true}
+            issueTitle={issues.find(issue => issue._id === showBidModal)?.title || ''}
+            onClose={() => setShowBidModal(null)}
+            onSubmit={(bidData) => handleSubmitBid(showBidModal, bidData)}
+          />
         )}
       </div>
     </div>

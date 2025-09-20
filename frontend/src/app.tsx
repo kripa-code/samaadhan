@@ -4,6 +4,7 @@ import ContractorDashboard from './components/ContractorDashboard/ContractorDash
 import PostFeed from './components/PostFeed/PostFeed';
 import Login from './components/Login/Login';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import './styles/global.css';
 import './styles/components.css';
 import './components/PostFeed/PostFeed.css';
@@ -11,6 +12,7 @@ import './components/PostFeed/PostFeed.css';
 const Navigation = () => {
   const location = useLocation();
   const { user, logout } = useAuth();
+  const { isDarkMode, toggleTheme } = useTheme();
   const isAuthPage = location.pathname === '/login';
   
   if (isAuthPage) return null;
@@ -32,6 +34,15 @@ const Navigation = () => {
             ) : (
               <li><Link to="/login">Login</Link></li>
             )}
+            <li>
+              <button 
+                onClick={toggleTheme} 
+                className="theme-toggle-btn"
+                aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {isDarkMode ? '☀️' : '🌙'}
+              </button>
+            </li>
           </ul>
         </div>
       </div>
@@ -62,9 +73,11 @@ const AppContent: React.FC = () => {
 
 const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 
