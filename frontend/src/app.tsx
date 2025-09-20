@@ -1,10 +1,12 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import UserFeed from './components/UserFeed/UserFeed';
 import ContractorDashboard from './components/ContractorDashboard/ContractorDashboard';
+import PostFeed from './components/PostFeed/PostFeed';
 import Login from './components/Login/Login';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import './styles/global.css';
 import './styles/components.css';
+import './components/PostFeed/PostFeed.css';
 
 const Navigation = () => {
   const location = useLocation();
@@ -20,6 +22,7 @@ const Navigation = () => {
           <Link to="/" className="logo">Samaadhan</Link>
           <ul className="nav-links">
             <li><Link to="/user">User Feed</Link></li>
+            <li><Link to="/posts">Posts</Link></li>
             <li><Link to="/contractor">Contractor Dashboard</Link></li>
             {user ? (
               <>
@@ -50,6 +53,7 @@ const AppContent: React.FC = () => {
         <Route path="/" element={<Navigate to="/user" replace />} />
         <Route path="/login" element={user ? <Navigate to="/user" /> : <Login />} />
         <Route path="/user/*" element={user ? <UserFeed /> : <Navigate to="/login" />} />
+        <Route path="/posts/*" element={user ? <PostFeed /> : <Navigate to="/login" />} />
         <Route path="/contractor/*" element={user ? <ContractorDashboard /> : <Navigate to="/login" />} />
       </Routes>
     </Router>

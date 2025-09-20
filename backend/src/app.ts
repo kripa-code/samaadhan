@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const issueRoutes = require('./routes/issueRoutes');
 const bidRoutes = require('./routes/bidRoutes');
 const authRoutes = require('./routes/authRoutes');
+const postRoutes = require('./routes/postRoutes');
 
 dotenv.config();
 const app = express();
@@ -31,5 +32,6 @@ app.get('/health', (req: any, res: any) => {
 app.use('/api/issues', issueRoutes);
 app.use('/api/bids', bidRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/posts', postRoutes);
 
 module.exports = app;
